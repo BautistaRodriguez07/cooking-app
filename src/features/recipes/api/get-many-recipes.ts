@@ -1,19 +1,43 @@
-import type { AllRecipesAPIResponse } from "@/features/recipes/types/recipes-api-response";
+import type { GetManyRecipesDto } from "@/features/dtos/recipes-dto";
+import type {
+  AllRecipesAPIResponse,
+  RecipeAPIResponse,
+} from "@/features/recipes/types/recipes-api-response";
+
+export type FilteredRecipeType = "mealType" | "tag";
 
 export async function getManyRecipes(
-  query: string | null
+  dto?: GetManyRecipesDto
 ): Promise<AllRecipesAPIResponse> {
   try {
-    const queryString = query ? `q=${query}` : "";
-    const baseUrl = `https://dummyjson.com/recipes${
-      queryString ? "/search?" : "?"
-    }`;
-    const limitString = query ? "" : "limit=100";
+    let allRecipes: RecipeAPIResponse[] = [];
 
-    const response = await fetch(baseUrl + queryString + limitString);
+    const response = await fetch("https://dummyjson.com/recipes?limit=100");
     const data = await response.json();
+    allRecipes = data.recipes;
 
-    return data;
+    if (dto?.query) {
+      allRecipes = allRecipes.filter(r =>
+        r.name.toLowerCase().includes(dto.query!.toLowerCase())
+      );
+    }
+
+    if (dto?.filters?.mealType) {
+      allRecipes = allRecipes.filter(r =>
+        r.mealType.includes(dto.filters!.mealType!)
+      );
+    }
+
+    if (dto?.filters?.tag) {
+      allRecipes = allRecipes.filter(r => r.tags.includes(dto.filters!.tag!));
+    }
+
+    return {
+      limit: 0,
+      recipes: allRecipes,
+      total: allRecipes.length,
+      skip: 0,
+    };
   } catch (e) {
     console.log(e);
 

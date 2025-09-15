@@ -8,7 +8,6 @@ import { RecipeQuantities } from "@/features/recipes/components/RecipeQuantities
 import { RecipesList } from "@/features/recipes/components/RecipesList";
 import { RecipeSummary } from "@/features/recipes/components/RecipeSummary";
 import { RecipeThumbnail } from "@/features/recipes/components/RecipeThumbnail";
-import { useRecipeById } from "@/features/recipes/hooks/useRecipeById";
 import { useRecipes } from "@/features/recipes/hooks/useRecipes";
 import { useRecipeStore } from "@/features/recipes/store/recipeStore";
 import { Menu, X } from "lucide-react";
@@ -16,26 +15,38 @@ import { cn } from "@/lib/utils";
 
 export const SearchPage = () => {
   const { id } = useParams();
-  const stringId = id ? String(id) : "1";
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q");
+  const mealType = searchParams.get("mealType");
+  const tag = searchParams.get("tag");
 
   const {
     data: allRecipes,
     isError: allRecipesError,
     isLoading: allRecipesLoading,
-  } = useRecipes(query);
+  } = useRecipes({
+    query,
+    filters: {
+      mealType,
+      tag,
+    },
+  });
 
   const { setSelectedRecipe } = useRecipeStore();
-  const { data: recipe } = useRecipeById(stringId);
-
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
-    if (recipe?.id) {
-      setSelectedRecipe(recipe);
+    if (!allRecipes?.recipes.length) {
+      return;
     }
-  }, [recipe, setSelectedRecipe]);
+    if (id) {
+      const recipe = allRecipes.recipes.find(r => String(r.id) === id);
+
+      if (recipe) setSelectedRecipe(recipe);
+    } else {
+      setSelectedRecipe(allRecipes.recipes[0]);
+    }
+  }, [id, allRecipes, setSelectedRecipe]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 lg:grid-cols-3 h-full w-full flex-1 overflow-hidden">

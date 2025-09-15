@@ -1,9 +1,11 @@
 import { Search } from "lucide-react";
 import { Input } from "../ui/input";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 export const SearchBar = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const query = searchParams.get("q") || "";
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
@@ -19,6 +21,7 @@ export const SearchBar = () => {
         placeholder="Search..."
         className="indent-5"
         onKeyDown={handleKeyDown}
+        defaultValue={query}
       />
     </div>
   );

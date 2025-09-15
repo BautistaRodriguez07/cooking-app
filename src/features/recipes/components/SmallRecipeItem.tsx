@@ -1,17 +1,16 @@
 import { Clock } from "lucide-react";
 import type { RecipeAPIResponse } from "../types/recipes-api-response";
 import { useRecipeStore } from "../store/recipeStore";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { cn } from "@/lib/utils";
 
 interface Props {
   recipe: RecipeAPIResponse;
 }
 export const SmallRecipeItem = ({ recipe }: Props) => {
-  const { setSelectedRecipe } = useRecipeStore();
-  const { id } = useParams();
+  const { selectedRecipe, setSelectedRecipe } = useRecipeStore();
 
-  const isActive = (id ? Number(id) : 1) === recipe.id;
+  const isActive = recipe.id === selectedRecipe?.id;
 
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q");
