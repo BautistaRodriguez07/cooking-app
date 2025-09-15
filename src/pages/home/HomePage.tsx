@@ -6,7 +6,7 @@ export const HomePage = () => {
     data: allRecipes,
     isError: allRecipesError,
     isLoading: allRecipesLoading,
-  } = useRecipes(null);
+  } = useRecipes();
 
   if (!allRecipes?.recipes) return null;
   if (allRecipesLoading) return <div>Loading...</div>;
